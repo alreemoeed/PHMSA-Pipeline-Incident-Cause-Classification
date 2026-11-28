@@ -141,7 +141,7 @@ The **Try it** section accepts a new English narrative and returns a predicted c
 
 Example: “An excavator operated by a contractor struck the buried pipeline while digging a utility trench.” Both saved models returned **Excavation Damage** in the recorded Kaggle run.
 
-Six AI-assisted synthetic demonstration narratives, spanning all six categories and three illustrative difficulty levels, were selected for demonstration. Both methods classified all six correctly in the recorded run. These are not a random or independent test set and are not included in benchmark accuracy. They do not substitute for the original labelled examples and individual contributions required in the team appendix.
+Six synthetic demonstration narratives, spanning all six categories and three illustrative difficulty levels, were selected for demonstration. Both methods classified all six correctly in the recorded run. These are not a random or independent test set and are not included in benchmark accuracy. They do not substitute for the original labelled examples and individual contributions required in the team appendix.
 
 ## Reproducibility and Limitations
 
