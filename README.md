@@ -1,60 +1,244 @@
-# نسخة صغيرة للتحميل
+# Pipeline Incident Cause Classification Using NLP
 
-هذه النسخة تحمل نفس الكود والداتا والمودلين المدرّبين والنتائج. أزلنا فقط ملف أوزان MiniLM العامة الكبير، ويُنزّل تلقائيًا عند أول تشغيل من إصدار ثابت، مع فحص SHA-256 للتأكد أنه نفس الملف المستخدم. فعّلي Internet في Kaggle.
+## Project Overview
 
-# PHMSA Group 6 — الكود الجديد
+This project investigates the application of Natural Language Processing (NLP) techniques to classify pipeline accident narratives into six apparent-cause categories using publicly available data from the Pipeline and Hazardous Materials Safety Administration (PHMSA).
 
-افتحي **PHMSA_Project.ipynb**. هذا النوتبوك الرئيسي الوحيد، ويغطي الداتا، التدريب، اختيار الإعدادات، التقييم، تحليل الأخطاء والمصطلحات المشتركة، وتجربة نص جديد.
+The study compares traditional lexical representations with pretrained semantic representations, focusing on classification performance when different incident categories share overlapping technical vocabulary.
 
-## التشغيل على Kaggle
+**Course:** ARTI 404 – Natural Language Processing  
+**Section:** A02  
+**Group:** 6  
+**University:** Imam Abdulrahman Bin Faisal University  
+**Academic Year:** 2026–2027  
+**Instructor:** Hayat Alfagham
 
-1. فكّي ZIP، وارفعي ملفات مجلد PHMSA_Group6 كـDataset خاص في Kaggle.
-2. افتحي PHMSA_Project.ipynb كـNotebook، وأضيفي الـDataset عن طريق Add Input.
-3. اختاري GPU من Settings. احتفظي بنسخة Torch الموجودة في Kaggle؛ لا تثبتي نسخة CPU بدلها.
-4. فعّلي Internet لأول تثبيت للحزم إذا طلبته خلية Setup. الداتا والمودلان المدرّبان موجودة في الحزمة. أوزان MiniLM العامة الكبيرة تنزل تلقائيًا عند أول تشغيل؛ فعّلي Internet في Kaggle.
-5. Run all. على GPU، النوتبوك يعيد تدريب المودلين فعلًا من البداية؛ على CPU يستخدم التشغيل المحفوظ افتراضيًا. الحد الافتراضي على GPU هو 8 epochs مع Early stopping؛ التشغيل المحفوظ المرفق نفذ 4 epochs على CPU، وإعداداته الفعلية ظاهرة في النوتبوك. تقدرين تغيرين RUN_TRAINING وMAX_EPOCHS من خلية الإعدادات.
+## Team Members
 
-## الموجود فقط
+- Zainab Almousa
+- Alreem Alsadiq
+- Fatimah Alalawi
 
-| الملف أو المجلد | ليش نحتاجه؟ |
-|---|---|
-| PHMSA_Project.ipynb | المشروع كامل بالترتيب والشرح والنتائج. |
-| pipeline.py | كود تدريب المودلين، التقييم والتنبؤ؛ النوتبوك يستدعيه. |
-| requirements.txt | الحزم المطلوبة. |
-| data/ | Train وValidation وTest التاريخي، مع وصف مصدرها. |
-| models/base_minilm/ | التوكنيزر وإعدادات MiniLM والترخيص؛ الأوزان العامة تنزل تلقائيًا عند أول تشغيل. |
-| models/tfidf/ وmodels/minilm/ | المودلان المختاران، للتنبؤ بدون إعادة تدريب. |
-| results/ | النتائج النهائية، بحث الـValidation، منحنيات التدريب، والتوثيق اللازم لإعادة النتائج. |
+## Research Question
 
-ما فيه نوتبوكات قديمة، ولا عشرات مودلات التجارب، ولا ملفات بحث وأرشفة سابقة. الملفات المؤقتة الكبيرة لا تُرفق؛ النوتبوك يحذفها بعد انتهاء التشغيل.
+Which method better distinguishes pipeline incident causes when different cause categories share overlapping technical vocabulary: TF-IDF with Logistic Regression or pretrained sentence embeddings with a classifier?
 
-## طريقة تقليل الـgap
+## Project Objectives
 
-TF-IDF يستخدم عدد ميزات أقل، ويجرب سبعة إعدادات واضحة للـRegularization والميزات. MiniLM يدرّب آخر Transformer block فقط، مع Dropout وweight decay وearly stopping، ثم يستخدم sentence embeddings مع Logistic Regression.
+- Develop an NLP system for pipeline incident cause classification.
+- Compare traditional and pretrained NLP methods under a common evaluation framework.
+- Investigate the effect of overlapping technical vocabulary on classification performance.
+- Analyze classification errors and training–validation performance gaps.
+- Provide a reusable notebook capable of classifying new accident narratives without retraining.
 
-نختار المودل باستخدام Validation فقط. نسمح بمقايضة معلنة: الإعدادات القريبة من أفضل Macro F1 بفارق 0.005، وAccuracy بفارق 0.02، تُفاضل بحسب gap أصغر. هذا ما يضمن تكافؤها إحصائيًا، وقد يخفض Accuracy قليلًا. لذلك جدول كل الإعدادات ظاهر، ولا نقول إن gap صغير يعني أن المودل أفضل تلقائيًا.
+## Dataset
 
-## حالة الداتا والاختبار
+The project uses English accident narratives from the PHMSA Hazardous Liquid Accident Dataset.
 
-Train فيه 3,898 تقريرًا وValidation فيه 836. استرجعنا نصوص 835 تقرير Test تاريخي من ملف PHMSA الأصلي الأقدم، وتحققنا من تطابق IDs والـlabels مع التقسيم السابق. التقرير القديم الذي يذكر أن Test غير مرفق لم يعد يصف هذه الحزمة الجديدة.
+- **Input:** NARRATIVE
+- **Target:** CAUSE
+- **Total records:** 5,569
+- **Number of classes:** 6
 
-هذا Test سبق التعرض له على مستوى المشروع، والنصوص من snapshot أقدم؛ لذلك نسمي النتائج **Historical Test**، ولا ندعي أنه اختبار مستقل جديد أو أنه مطابق byte-for-byte للنسخة القديمة المفقودة. التدريب الجديد يثبت الإعدادات قبل حسابه، ولا يستخدم نتيجته لاختيار المودل.
+### Class Distribution
 
-أعداد الداتا الأولية 6,052 تقريرًا و5,762 narrative صالحة للفئات الست. في المصدر الأقدم، 193 من هذه التقارير غير نهائية؛ حصره في final filings يعطي 5,569. العدد يطابق عدد benchmark الأحدث، لكن عضوية الصفوف بين المصدرين ليست متطابقة؛ التفاصيل محفوظة في data_info.json.
+| Cause Category | Records |
+|---|---:|
+| Equipment Failure | 2,660 |
+| Corrosion Failure | 1,255 |
+| Incorrect Operation | 814 |
+| Material Failure of Pipe or Weld | 396 |
+| Natural Force Damage | 253 |
+| Excavation Damage | 191 |
+| **Total** | **5,569** |
 
-## للريبورت
+### Dataset Partitions
 
-استخدمي metrics.csv وclass_metrics.csv من results، مع الفصل بين Train وValidation وHistorical Test. النوتبوك يعرض Confusion Matrices، أمثلة أخطاء فعلية، وتحليل المصطلحات المشتركة والعبارات الصريحة عن السبب. أمثلة Try it ليست جزءًا من نتائج الاختبار، ولا تغني عن المثالين الأصليين المطلوبين من كل بنت.
+| Partition | Records | Percentage |
+|---|---:|---:|
+| Training | 3,898 | 70% |
+| Validation | 836 | 15% |
+| Historical Test | 835 | 15% |
 
-الريبورت والسلايدات والـappendix ليست مرفقة هنا؛ الحزمة مخصصة للكود والمودلات والملفات اللازمة لتشغيل المشروع. تم استخدام ChatGPT/Codex في كتابة الكود الجديد وتشغيله والتحقق من نتائجه، مع حفظ مصدر الداتا وترخيص المودل العام. لازم الفريق يراجع الكود ويفهمه ويوثق مساهمة كل بنت.
+Report identifiers, declared incident groups, and normalized exact-copy narratives were checked for overlap across the packaged partitions. Only narrative text is used as model input.
 
-## نتائج التشغيل المرفق
+## Methodology
 
-| المودل | Train Accuracy | Validation Accuracy | Historical Test Accuracy | Train–Validation gap |
-|---|---:|---:|---:|---:|
-| TF-IDF + LR | 91.69% | 81.10% | 83.23% | 10.59 نقاط |
-| MiniLM + LR | 86.28% | 77.99% | 79.40% | 8.28 نقاط |
+### Method 1: TF-IDF + Logistic Regression
 
-Macro F1 على Historical Test هو 0.7973 لـTF-IDF و0.7375 لـMiniLM. هذا تشغيل فعلي بأربع epochs على CPU؛ إعداد GPU في النوتبوك يسمح حتى 8 epochs مع Early stopping. الـgap ما انتهى، وتقليل عدد الميزات/الطبقات قد يخفض الأداء أيضًا. لا تُقارن هذه الأرقام مباشرة بجدول CV القديم لأنه يقيس تقسيمًا مختلفًا.
+The traditional approach combines word-level and character-level TF-IDF features with a regularized Logistic Regression classifier.
 
-فحصنا 11,138 صف توقعات، وأعدنا حساب النتائج، وتحققنا من فصل IDs والمجموعات والنسخ المتطابقة بين التقسيمات ومن تحميل المودلين. اشتغلت خلايا النوتبوك الـ13 بلا أخطاء في جلسة IPython جديدة على CPU. مسار Kaggle GPU مهيأ في الكود، ولم يُنفذ على GPU في بيئة الفحص الحالية.
+Key components:
+
+- Word unigrams and bigrams
+- Character n-grams
+- Sublinear term frequency
+- L2 normalization
+- Balanced class weights
+- Validation-based configuration selection
+- L2 regularization
+
+### Method 2: MiniLM + Logistic Regression
+
+The pretrained approach uses `sentence-transformers/all-MiniLM-L6-v2` to generate 384-dimensional semantic representations.
+
+The final Transformer block is adapted using supervised training, while the remaining encoder layers are frozen. The resulting sentence embeddings are standardized and classified using Logistic Regression.
+
+Regularization techniques include dropout, weight decay, label smoothing, and validation-based checkpoint selection with early stopping.
+
+## Experimental Results
+
+The following results correspond to the saved training run included in this repository.
+
+| Metric | TF-IDF + LR | MiniLM + LR |
+|---|---:|---:|
+| Training Accuracy | 91.69% | 86.28% |
+| Validation Accuracy | 81.10% | 77.99% |
+| Historical Test Accuracy | **83.23%** | 79.40% |
+| Training Macro F1 | 91.53% | 84.18% |
+| Validation Macro F1 | 76.33% | 71.39% |
+| Historical Test Macro F1 | **79.73%** | 73.75% |
+| Train–Validation Accuracy Gap | 10.59 pp | 8.28 pp |
+| Train–Validation Macro F1 Gap | 15.21 pp | 12.79 pp |
+
+TF-IDF with Logistic Regression achieved higher accuracy and Macro F1 on both validation and historical test partitions, while MiniLM demonstrated smaller training–validation performance gaps.
+
+The notebook also includes:
+
+- Confusion matrices
+- Per-class precision, recall, and F1-score
+- Technical vocabulary overlap analysis
+- Explicit cause wording analysis
+- Classification error analysis
+- Validation configuration comparisons
+- New narrative prediction
+
+## Repository Structure
+
+```text
+.
+├── PHMSA_Project.ipynb
+├── pipeline.py
+├── requirements.txt
+├── README.md
+├── data/
+│   ├── train.csv
+│   ├── validation.csv
+│   ├── test.csv
+│   └── data_info.json
+├── models/
+│   ├── base_minilm/
+│   ├── tfidf/
+│   └── minilm/
+└── results/
+    ├── metrics.csv
+    ├── class_metrics.csv
+    ├── predictions.csv
+    ├── overlap_metrics.csv
+    ├── validation_search.csv
+    ├── training_history.csv
+    └── run_info.json
+```
+
+## Technologies and Libraries
+
+- Python
+- Jupyter Notebook
+- Kaggle
+- Scikit-learn
+- PyTorch
+- Hugging Face Transformers
+- NumPy
+- Pandas
+- Matplotlib
+- Joblib
+- Safetensors
+
+## Installation and Execution
+
+### Running on Kaggle
+
+1. Download the repository.
+2. Upload the project files as a Kaggle Dataset.
+3. Open `PHMSA_Project.ipynb` in a Kaggle Notebook.
+4. Attach the uploaded dataset using **Add Input**.
+5. Enable Internet access for dependency installation and the initial download of the public MiniLM encoder weights.
+6. Configure the execution mode in the notebook settings cell.
+7. Select **Run All**.
+
+### Execution Modes
+
+The notebook supports two execution modes:
+
+- **Saved-model evaluation:** Set `RUN_TRAINING = False` to load the bundled trained models and reproduce their evaluation without retraining.
+- **Model training:** Set `RUN_TRAINING = True` to train and evaluate both methods. GPU acceleration is recommended.
+
+The included training run used CPU execution with four MiniLM epochs. The notebook's default GPU configuration allows up to eight epochs with early stopping. Retraining under different configurations may produce different results.
+
+The public MiniLM encoder weights are downloaded automatically from a pinned model revision and verified using SHA-256. The pretrained tokenizer, model configuration, adapted layer, and fitted classifiers are included in the repository.
+
+### Running Locally
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Open `PHMSA_Project.ipynb` using Jupyter from the repository directory and execute the cells in order.
+
+## New Text Prediction
+
+The notebook includes a **Try It** section that accepts a new accident narrative and returns a predicted apparent-cause category without retraining the models.
+
+Example input:
+
+> An excavator operated by a contractor struck the buried pipeline while digging a utility trench.
+
+Predicted category:
+
+**Excavation Damage**
+
+The prediction interface also handles empty input and displays model probability scores.
+
+## Reproducibility
+
+The repository includes the fixed dataset partitions, fitted model artifacts, validation search results, training history, prediction records, package information, random seed, and model checksums.
+
+The saved experimental results are available in `results/metrics.csv`, with additional execution details documented in `results/run_info.json`.
+
+The included CPU run was checked for metric consistency, model loading, and notebook execution. Live Kaggle GPU execution and the compact package's live weight download were not independently verified in the recorded validation environment.
+
+## Limitations
+
+- The dataset contains imbalanced cause categories.
+- Different incident causes may share similar technical vocabulary.
+- Explicit cause descriptions within accident narratives may simplify some predictions.
+- Some narratives provide insufficient evidence to distinguish the recorded cause.
+- Training–validation performance gaps remain for both methods.
+- The historical test records were previously exposed during project development and recovered from an earlier data snapshot. Their results are therefore descriptive benchmark results rather than evidence from a newly independent test.
+- No additional external test dataset was evaluated.
+- The system is intended to support classification of completed accident reports, not to establish accident causes before investigation.
+
+## Conclusion
+
+The experimental findings favor TF-IDF with Logistic Regression on the evaluated PHMSA benchmark. Although the pretrained MiniLM approach exhibited smaller training–validation gaps, it did not achieve higher classification performance.
+
+Future improvements may investigate domain-adapted language models, alternative text representations, and stronger independent evaluation protocols.
+
+## References and Resources
+
+- [PHMSA Pipeline Accident and Incident Data](https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data)
+- [Sentence Transformers – all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+- [Scikit-learn Documentation](https://scikit-learn.org/)
+- [Hugging Face Transformers Documentation](https://huggingface.co/docs/transformers/)
+- [PyTorch Documentation](https://pytorch.org/docs/stable/)
+
+## Acknowledgments
+
+This repository was developed for the ARTI 404 Natural Language Processing course project.
+
+Public datasets, pretrained model weights, and open-source software libraries are acknowledged. ChatGPT and Codex were used to assist with code development, implementation, and experimental verification.
+
+This project is intended for academic and research purposes.
+
