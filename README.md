@@ -164,4 +164,3 @@ TF-IDF with Logistic Regression performs better on the evaluated historical benc
 - [PyTorch](https://pytorch.org/docs/stable/)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 
-ChatGPT and Codex assisted with implementation, experimental verification, documentation and synthetic demonstration drafts. The team is responsible for reviewing the work and documenting individual contributions. Public data, pretrained weights and open-source libraries are acknowledged; the public model license is supplied with the tokenizer and configuration.
