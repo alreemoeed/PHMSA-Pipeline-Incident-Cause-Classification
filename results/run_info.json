@@ -1,0 +1,84 @@
+{
+  "question": "Which method better distinguishes pipeline incident causes when different cause categories share overlapping technical vocabulary: TF-IDF with Logistic Regression or pretrained sentence embeddings with a classifier?",
+  "seed": 42,
+  "tfidf": {
+    "name": "wordchar_C10",
+    "C": 1.0,
+    "char": true,
+    "features": 12000,
+    "min_df": 3
+  },
+  "minilm": {
+    "candidate": "minilm_C0.03",
+    "C": 0.03,
+    "trained_layers": 1,
+    "pooling": "masked_mean_l2",
+    "max_length": 256,
+    "best_epoch": 4,
+    "max_epochs": 4,
+    "patience": 2,
+    "encoder_lr": 2e-05,
+    "head_lr": 0.0005,
+    "dropout": 0.3,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.05,
+    "class_weight_exponent": 0.35,
+    "batch_size": 24,
+    "device": "cpu"
+  },
+  "selection_rule": "Within .005 of best validation Macro F1 and .02 of its accuracy, choose the smallest nonnegative train-validation Macro-F1 gap; practical heuristic, not equivalence testing",
+  "label_order": [
+    "CORROSION FAILURE",
+    "EQUIPMENT FAILURE",
+    "EXCAVATION DAMAGE",
+    "INCORRECT OPERATION",
+    "MATERIAL FAILURE OF PIPE OR WELD",
+    "NATURAL FORCE DAMAGE"
+  ],
+  "seconds": 532.7821129550011,
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.51.3",
+    "safetensors": "0.5.3",
+    "joblib": "1.5.3"
+  },
+  "sha256": {
+    "models/tfidf/model.joblib": "0a7c28338d8e541001e453b7d052b1b88bb0fa22945ef7d4476d4314fe270c7a",
+    "models/minilm/classifier.joblib": "66c843d6b9cc467eb49d544fb531d453d9d66d3fb2c40191c673874c18e9dfd2",
+    "models/minilm/last_layer.safetensors": "1993ea42f76fccba3cae55517992b3dd87e61922f4bfee19a8a3b78c1bc4d37b",
+    "models/base_minilm/model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+    "models/base_minilm/config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+    "models/base_minilm/tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+    "pipeline.py": "bbe2c718fa06bc0f5bd7de7630fddb522376ddf3f862dc1c7c0db85aa576989a",
+    "data/train.csv": "8792e01c422bc463a150725f1c3f9823bd25c95227ddedb5ea5c5c7bb22bf5a5",
+    "data/validation.csv": "8ff823e2472ed070da563a2735bb3a44cd39633e69f1683d5464588565fdaebd"
+  },
+  "test_scored": true,
+  "test_status": "Recovered historical Test, previously exposed in the project; descriptive final scoring for this frozen run, not independent new-cohort evidence",
+  "data_history": "Train/Validation and historical Test have prior project exposure; new implementation does not reset that history",
+  "test_rows": 835,
+  "test_sha256": "b9884f6d3e1f79e3161fc94af1a08701abc61d48c27745a94ae14b61c28d8d41",
+  "verification": {
+    "status": "PASS",
+    "prediction_rows": 11138,
+    "split_checks": "Report IDs, declared incident groups and exact-copy narratives disjoint",
+    "metrics": "Recomputed all six method/split rows",
+    "serialization": "Both saved pipelines reproduce five stored training examples within 2e-5",
+    "notebook_code_cells": 13,
+    "notebook_errors": 0,
+    "execution": "Fresh IPython in-process namespace on CPU; interactive Kaggle GPU execution unavailable in this environment",
+    "gpu_training_default_epochs": 8,
+    "included_cpu_run_epochs": 4
+  },
+  "delivery_variant": "Compact: identical fitted artifacts and predictions; public base encoder weights download once at a pinned revision and SHA-256.",
+  "compact_verification": {
+    "status": "PASS",
+    "download_branch": "Mocked file transfer using exact pinned public bytes; checked first download, reuse and SHA-256",
+    "notebook": "13 code cells syntax-checked after setup update",
+    "predictions": "Both selected models reproduce stored full-package scores for two training samples within 2e-5",
+    "live_Kaggle_download": "Not executed here; official pinned file and SHA-256 verified"
+  }
+}

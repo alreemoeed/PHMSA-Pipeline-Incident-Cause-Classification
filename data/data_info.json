@@ -1,0 +1,16 @@
+{
+  "raw_records": 6052,
+  "six_class_nonblank_records": 5762,
+  "six_class_final_nonblank_records_in_earlier_snapshot": 5569,
+  "nonfinal_six_class_nonblank_records": 193,
+  "earlier_source_zip_sha256": "99ce00b4de5caaa68b327a44a567e2f1c7b5a95f08b249ea609395f7cb112156",
+  "partition_sizes": {
+    "train": 3898,
+    "validation": 836,
+    "test": 835
+  },
+  "test_status": "Recovered historical Test, previously exposed within the project; not a new independent test. Text is recovered from the earlier source snapshot, and is not verified byte-identical to the original absent Test CSV.",
+  "train_validation_origin": "Supplied pinned benchmark tables; IDs, group IDs and labels preserved.",
+  "test_origin": "accident_hazardous_liquid_jan2010_present.zip, TXT encoding cp1252; 835 report IDs and CAUSE values match the supplied split ledger.",
+  "snapshot_note": "The earlier raw snapshot has the same 5569 final/nonblank/six-class total as the later benchmark, but different record membership. The 193 nonfinal reports numerically explain the initial usable/final count difference; exact later-snapshot row-level cleaning cannot be reconstructed from this earlier snapshot alone."
+}
