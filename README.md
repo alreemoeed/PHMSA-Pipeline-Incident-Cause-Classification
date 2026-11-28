@@ -94,10 +94,10 @@ The following results correspond to the saved training run included in this repo
 |---|---:|---:|
 | Training Accuracy | 91.69% | 86.28% |
 | Validation Accuracy | 81.10% | 77.99% |
-| Historical Test Accuracy | **83.23%** | 79.40% |
+| Test Accuracy | 83.23% | 79.40% |
 | Training Macro F1 | 91.53% | 84.18% |
 | Validation Macro F1 | 76.33% | 71.39% |
-| Historical Test Macro F1 | **79.73%** | 73.75% |
+| Test Macro F1 | 79.73% | 73.75% |
 | Train–Validation Accuracy Gap | 10.59 pp | 8.28 pp |
 | Train–Validation Macro F1 Gap | 15.21 pp | 12.79 pp |
 
