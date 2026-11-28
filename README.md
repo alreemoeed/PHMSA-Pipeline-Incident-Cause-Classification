@@ -1,17 +1,8 @@
 # Pipeline Incident Cause Classification Using NLP
 
-## Project Overview
-
-This project investigates the application of Natural Language Processing (NLP) techniques to classify pipeline accident narratives into six apparent-cause categories using publicly available data from the Pipeline and Hazardous Materials Safety Administration (PHMSA).
-
-The study compares traditional lexical representations with pretrained semantic representations, focusing on classification performance when different incident categories share overlapping technical vocabulary.
-
-**Course:** ARTI 404 – Natural Language Processing  
-**Section:** A02  
-**Group:** 6  
-**University:** Imam Abdulrahman Bin Faisal University  
-**Academic Year:** 2026–2027  
-**Instructor:** Hayat Alfagham
+**ARTI 404 – Natural Language Processing | Section A02 | Group 6**  
+Imam Abdulrahman Bin Faisal University · Academic Year 2026–2027  
+Instructor: Hayat Alfagham
 
 ## Team Members
 
@@ -19,30 +10,17 @@ The study compares traditional lexical representations with pretrained semantic 
 - Alreem Alsadiq
 - Fatimah Alalawi
 
-## Research Question
+## Overview and Research Question
 
-Which method better distinguishes pipeline incident causes when different cause categories share overlapping technical vocabulary: TF-IDF with Logistic Regression or pretrained sentence embeddings with a classifier?
+This project classifies English hazardous-liquid pipeline accident narratives into six PHMSA apparent-cause categories. It supports analysts reviewing completed incident reports; it does not establish an accident's cause before investigation.
 
-## Project Objectives
-
-- Develop an NLP system for pipeline incident cause classification.
-- Compare traditional and pretrained NLP methods under a common evaluation framework.
-- Investigate the effect of overlapping technical vocabulary on classification performance.
-- Analyze classification errors and training–validation performance gaps.
-- Provide a reusable notebook capable of classifying new accident narratives without retraining.
+**Which method better distinguishes pipeline incident causes when different cause categories share overlapping technical vocabulary: TF-IDF with Logistic Regression or pretrained sentence embeddings with a classifier?**
 
 ## Dataset
 
-The project uses English accident narratives from the PHMSA Hazardous Liquid Accident Dataset.
+Source: [PHMSA pipeline accident and incident data](https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data). The only prediction input is `NARRATIVE`; the target is `CAUSE`. Structured cause fields and identifiers are excluded from features.
 
-- **Input:** NARRATIVE
-- **Target:** CAUSE
-- **Total records:** 5,569
-- **Number of classes:** 6
-
-### Class Distribution
-
-| Cause Category | Records |
+| Apparent-cause category | Records |
 |---|---:|
 | Equipment Failure | 2,660 |
 | Corrosion Failure | 1,255 |
@@ -52,66 +30,62 @@ The project uses English accident narratives from the PHMSA Hazardous Liquid Acc
 | Excavation Damage | 191 |
 | **Total** | **5,569** |
 
-### Dataset Partitions
-
-| Partition | Records | Percentage |
+| Partition | Records | Approximate share |
 |---|---:|---:|
 | Training | 3,898 | 70% |
 | Validation | 836 | 15% |
 | Historical Test | 835 | 15% |
 
-Report identifiers, declared incident groups, and normalized exact-copy narratives were checked for overlap across the packaged partitions. Only narrative text is used as model input.
+Report IDs, declared incident groups and normalized exact-copy narratives are checked for overlap across partitions. The earlier raw snapshot contains 6,052 reports, of which 5,762 have nonblank narratives in the six categories. Excluding 193 nonfinal filings yields 5,569 in that snapshot, but it is not identical in membership to the later benchmark. Historical test narratives were recovered by report ID and checked against the recorded labels; the original test CSV is not claimed to have been reconstructed byte-for-byte. See `data/data_info.json` for provenance.
 
-## Methodology
+## Methods
 
-### Method 1: TF-IDF + Logistic Regression
+### Method 1 — TF-IDF + Logistic Regression
 
-The traditional approach combines word-level and character-level TF-IDF features with a regularized Logistic Regression classifier.
+The selected configuration (`wordchar_C10`) combines word unigrams/bigrams and character word-boundary 3–5 grams, capped at 12,000 and 20,000 features respectively. Minimum document frequency is 3, character feature weight is 0.5, and the pipeline uses sublinear TF, L2 normalization and balanced class weights. The selected regularization is C = 1.0. Seven configurations are compared using validation results.
 
-Key components:
+### Method 2 — Adapted MiniLM + Logistic Regression
 
-- Word unigrams and bigrams
-- Character n-grams
-- Sublinear term frequency
-- L2 normalization
-- Balanced class weights
-- Validation-based configuration selection
-- L2 regularization
+The model uses `sentence-transformers/all-MiniLM-L6-v2` with a fixed 256-token head–tail input rule. The embeddings and first five Transformer blocks remain frozen; the last block is adapted using a temporary classification head. Masked mean pooling and L2 normalization yield 384-dimensional embeddings. StandardScaler and Logistic Regression are fitted on training embeddings only.
 
-### Method 2: MiniLM + Logistic Regression
+| Selected training setting | Value |
+|---|---|
+| Encoder / temporary head learning rates | 2e-5 / 5e-4 |
+| Batch size | 24 |
+| Dropout / weight decay / label smoothing | 0.30 / 0.05 / 0.05 |
+| Maximum epochs / early-stopping patience | 8 / 2 |
+| Selected checkpoint | Epoch 8 |
+| Selected LR C | 0.01 |
+| Recorded training device | CUDA |
+| Seed | 42 |
 
-The pretrained approach uses `sentence-transformers/all-MiniLM-L6-v2` to generate 384-dimensional semantic representations.
+Both methods use the same validation-based selection heuristic: configurations within 0.005 of the best validation Macro F1 and within 0.02 of its accuracy are compared by their nonnegative training–validation Macro F1 gap. This is a practical trade-off, not a statistical equivalence test. Historical test scores are not used by the training selection code.
 
-The final Transformer block is adapted using supervised training, while the remaining encoder layers are frozen. The resulting sentence embeddings are standardized and classified using Logistic Regression.
+## Submitted Results
 
-Regularization techniques include dropout, weight decay, label smoothing, and validation-based checkpoint selection with early stopping.
-
-## Experimental Results
-
-The following results correspond to the saved training run included in this repository.
+The table below describes the saved GPU-trained run supplied with this repository (`results/metrics.csv`).
 
 | Metric | TF-IDF + LR | MiniLM + LR |
 |---|---:|---:|
-| Training Accuracy | 91.69% | 86.28% |
-| Validation Accuracy | 81.10% | 77.99% |
-| Test Accuracy | 83.23% | 79.40% |
-| Training Macro F1 | 91.53% | 84.18% |
-| Validation Macro F1 | 76.33% | 71.39% |
-| Test Macro F1 | 79.73% | 73.75% |
-| Train–Validation Accuracy Gap | 10.59 pp | 8.28 pp |
-| Train–Validation Macro F1 Gap | 15.21 pp | 12.79 pp |
+| Training Accuracy | 91.79% | 85.97% |
+| Training Macro F1 | 91.63% | 83.27% |
+| Validation Accuracy | 80.62% | 78.95% |
+| Validation Macro F1 | 75.59% | 72.65% |
+| Historical Test Accuracy | 83.47% | 80.96% |
+| Historical Test Macro F1 | 79.91% | 75.78% |
+| Train–Validation Accuracy Gap | 11.17 pp | 7.02 pp |
+| Train–Validation Macro F1 Gap | 16.04 pp | 10.62 pp |
 
-TF-IDF with Logistic Regression achieved higher accuracy and Macro F1 on both validation and historical test partitions, while MiniLM demonstrated smaller training–validation performance gaps.
+TF-IDF obtains higher observed accuracy and Macro F1 on validation and the historical test. MiniLM has smaller training–validation gaps; neither model eliminates overfitting.
 
-The notebook also includes:
+### Shared Technical Vocabulary
 
-- Confusion matrices
-- Per-class precision, recall, and F1-score
-- Technical vocabulary overlap analysis
-- Explicit cause wording analysis
-- Classification error analysis
-- Validation configuration comparisons
-- New narrative prediction
+| Historical test subset | Records | TF-IDF Macro F1 | MiniLM Macro F1 |
+|---|---:|---:|---:|
+| Shared vocabulary | 513 | 77.41% | 73.14% |
+| Remaining narratives | 322 | 81.59% | 77.11% |
+
+This training-defined vocabulary proxy is exploratory; differing class composition limits causal interpretation. The notebook also presents confusion matrices, per-class metrics, explicit-cause wording analysis and three real prediction errors.
 
 ## Repository Structure
 
@@ -127,9 +101,9 @@ The notebook also includes:
 │   ├── test.csv
 │   └── data_info.json
 ├── models/
-│   ├── base_minilm/
-│   ├── tfidf/
-│   └── minilm/
+│   ├── base_minilm/        # public tokenizer, configuration, license
+│   ├── tfidf/              # fitted model.joblib
+│   └── minilm/             # adapted last layer and fitted classifier
 └── results/
     ├── metrics.csv
     ├── class_metrics.csv
@@ -140,105 +114,54 @@ The notebook also includes:
     └── run_info.json
 ```
 
-## Technologies and Libraries
+## Running the Notebook
 
-- Python
-- Jupyter Notebook
-- Kaggle
-- Scikit-learn
-- PyTorch
-- Hugging Face Transformers
-- NumPy
-- Pandas
-- Matplotlib
-- Joblib
-- Safetensors
+### Kaggle (recommended)
 
-## Installation and Execution
+1. Download the repository and extract it. Upload the project folder as a Kaggle Dataset and attach that dataset to a notebook using **Add Input**.
+2. Open `PHMSA_Project.ipynb`. Use a fresh session and attach only the intended project version to avoid stale copied files.
+3. Enable Internet for missing dependencies and the first public MiniLM weight download. A GPU is recommended; keep Kaggle's existing CUDA-enabled PyTorch installation.
+4. Keep `RUN_TRAINING = False` (default) to reproduce the submitted run with the saved model artifacts. Run all cells in order.
 
-### Running on Kaggle
+Set `RUN_TRAINING = True` explicitly only if you intend to retrain both methods. Retraining may produce different results. The public base encoder weight file is omitted from the compact GitHub package; `ensure_base_weights()` retrieves it from a pinned Hugging Face revision and verifies its SHA-256 before use.
 
-1. Download the repository.
-2. Upload the project files as a Kaggle Dataset.
-3. Open `PHMSA_Project.ipynb` in a Kaggle Notebook.
-4. Attach the uploaded dataset using **Add Input**.
-5. Enable Internet access for dependency installation and the initial download of the public MiniLM encoder weights.
-6. Configure the execution mode in the notebook settings cell.
-7. Select **Run All**.
+### Local Jupyter
 
-### Execution Modes
-
-The notebook supports two execution modes:
-
-- **Saved-model evaluation:** Set `RUN_TRAINING = False` to load the bundled trained models and reproduce their evaluation without retraining.
-- **Model training:** Set `RUN_TRAINING = True` to train and evaluate both methods. GPU acceleration is recommended.
-
-The included training run used CPU execution with four MiniLM epochs. The notebook's default GPU configuration allows up to eight epochs with early stopping. Retraining under different configurations may produce different results.
-
-The public MiniLM encoder weights are downloaded automatically from a pinned model revision and verified using SHA-256. The pretrained tokenizer, model configuration, adapted layer, and fitted classifiers are included in the repository.
-
-### Running Locally
-
-Install the required dependencies:
+Install dependencies from the repository directory:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Open `PHMSA_Project.ipynb` using Jupyter from the repository directory and execute the cells in order.
+Open `PHMSA_Project.ipynb` from that directory and run cells in order. Internet access is required for missing packages and the first download of the public encoder weights.
 
-## New Text Prediction
+## New Narrative Prediction
 
-The notebook includes a **Try It** section that accepts a new accident narrative and returns a predicted apparent-cause category without retraining the models.
+The **Try it** section accepts a new English narrative and returns a predicted cause and six uncalibrated probability scores without retraining. Empty input returns a helpful message.
 
-Example input:
+Example: “An excavator operated by a contractor struck the buried pipeline while digging a utility trench.” Both saved models returned **Excavation Damage** in the recorded Kaggle run.
 
-> An excavator operated by a contractor struck the buried pipeline while digging a utility trench.
+Six AI-assisted synthetic demonstration narratives, spanning all six categories and three illustrative difficulty levels, were selected for demonstration. Both methods classified all six correctly in the recorded run. These are not a random or independent test set and are not included in benchmark accuracy. They do not substitute for the original labelled examples and individual contributions required in the team appendix.
 
-Predicted category:
+## Reproducibility and Limitations
 
-**Excavation Damage**
-
-The prediction interface also handles empty input and displays model probability scores.
-
-## Reproducibility
-
-The repository includes the fixed dataset partitions, fitted model artifacts, validation search results, training history, prediction records, package information, random seed, and model checksums.
-
-The saved experimental results are available in `results/metrics.csv`, with additional execution details documented in `results/run_info.json`.
-
-The included CPU run was checked for metric consistency, model loading, and notebook execution. Live Kaggle GPU execution and the compact package's live weight download were not independently verified in the recorded validation environment.
-
-## Limitations
-
-- The dataset contains imbalanced cause categories.
-- Different incident causes may share similar technical vocabulary.
-- Explicit cause descriptions within accident narratives may simplify some predictions.
-- Some narratives provide insufficient evidence to distinguish the recorded cause.
-- Training–validation performance gaps remain for both methods.
-- The historical test records were previously exposed during project development and recovered from an earlier data snapshot. Their results are therefore descriptive benchmark results rather than evidence from a newly independent test.
-- No additional external test dataset was evaluated.
-- The system is intended to support classification of completed accident reports, not to establish accident causes before investigation.
+- Fixed partitions, fitted models, predictions, validation search, training history and artifact checksums are supplied. Package and training settings are recorded in `results/run_info.json`.
+- The historical test records had prior project exposure and were recovered from an earlier source snapshot. Results are descriptive benchmark scores, not a newly independent test of generalization.
+- An exploratory external evaluation was previously executed and is archived separately; it is not included in the submitted comparison. The final scope is the historical PHMSA benchmark.
+- Cause categories are imbalanced, technical vocabulary overlaps, and explicit cause wording can simplify some predictions. Some reports lack decisive causal detail.
+- Training–validation gaps remain. Probability scores are not calibrated.
+- The recorded Kaggle outputs used the saved GPU-trained artifacts. The repackaged repository was checked against the archived hashes and predictions; a new end-to-end execution after packaging is still required to confirm fresh-session reproducibility of the compact GitHub version.
 
 ## Conclusion
 
-The experimental findings favor TF-IDF with Logistic Regression on the evaluated PHMSA benchmark. Although the pretrained MiniLM approach exhibited smaller training–validation gaps, it did not achieve higher classification performance.
+TF-IDF with Logistic Regression performs better on the evaluated historical benchmark, including the shared-vocabulary subset. MiniLM exhibits smaller training–validation performance gaps but lower observed classification performance. Future work could investigate domain-adapted representations and a genuinely independent evaluation cohort.
 
-Future improvements may investigate domain-adapted language models, alternative text representations, and stronger independent evaluation protocols.
+## Sources and Acknowledgments
 
-## References and Resources
-
-- [PHMSA Pipeline Accident and Incident Data](https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data)
+- [PHMSA data](https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data)
 - [Sentence Transformers – all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-- [Scikit-learn Documentation](https://scikit-learn.org/)
-- [Hugging Face Transformers Documentation](https://huggingface.co/docs/transformers/)
-- [PyTorch Documentation](https://pytorch.org/docs/stable/)
+- [scikit-learn](https://scikit-learn.org/stable/)
+- [PyTorch](https://pytorch.org/docs/stable/)
+- [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 
-## Acknowledgments
-
-This repository was developed for the ARTI 404 Natural Language Processing course project.
-
-Public datasets, pretrained model weights, and open-source software libraries are acknowledged. ChatGPT and Codex were used to assist with code development, implementation, and experimental verification.
-
-This project is intended for academic and research purposes.
-
+ChatGPT and Codex assisted with implementation, experimental verification, documentation and synthetic demonstration drafts. The team is responsible for reviewing the work and documenting individual contributions. Public data, pretrained weights and open-source libraries are acknowledged; the public model license is supplied with the tokenizer and configuration.

@@ -9,13 +9,13 @@
     "min_df": 3
   },
   "minilm": {
-    "candidate": "minilm_C0.03",
-    "C": 0.03,
+    "candidate": "minilm_C0.01",
+    "C": 0.01,
     "trained_layers": 1,
     "pooling": "masked_mean_l2",
     "max_length": 256,
-    "best_epoch": 4,
-    "max_epochs": 4,
+    "best_epoch": 8,
+    "max_epochs": 8,
     "patience": 2,
     "encoder_lr": 2e-05,
     "head_lr": 0.0005,
@@ -24,7 +24,7 @@
     "label_smoothing": 0.05,
     "class_weight_exponent": 0.35,
     "batch_size": 24,
-    "device": "cpu"
+    "device": "cuda"
   },
   "selection_rule": "Within .005 of best validation Macro F1 and .02 of its accuracy, choose the smallest nonnegative train-validation Macro-F1 gap; practical heuristic, not equivalence testing",
   "label_order": [
@@ -35,20 +35,20 @@
     "MATERIAL FAILURE OF PIPE OR WELD",
     "NATURAL FORCE DAMAGE"
   ],
-  "seconds": 532.7821129550011,
+  "seconds": 142.39396746500003,
   "versions": {
-    "numpy": "2.3.5",
-    "pandas": "2.2.3",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
     "scikit-learn": "1.8.0",
-    "torch": "2.15.0+cpu",
+    "torch": "2.11.0+cu130",
     "transformers": "4.51.3",
     "safetensors": "0.5.3",
     "joblib": "1.5.3"
   },
   "sha256": {
-    "models/tfidf/model.joblib": "0a7c28338d8e541001e453b7d052b1b88bb0fa22945ef7d4476d4314fe270c7a",
-    "models/minilm/classifier.joblib": "66c843d6b9cc467eb49d544fb531d453d9d66d3fb2c40191c673874c18e9dfd2",
-    "models/minilm/last_layer.safetensors": "1993ea42f76fccba3cae55517992b3dd87e61922f4bfee19a8a3b78c1bc4d37b",
+    "models/tfidf/model.joblib": "6994cbcb708155e02fc1288e94851f97f1273ae57ebcc2dcfa8c00dee9a9aaa3",
+    "models/minilm/classifier.joblib": "d0c7eafec8979ad643ab2f4f3f138e57a7c5a211e7869a1096328923885f892d",
+    "models/minilm/last_layer.safetensors": "e78eafe4e960791c912c5143630e16144af913d0904e91bf13e30818983444ba",
     "models/base_minilm/model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
     "models/base_minilm/config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
     "models/base_minilm/tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
@@ -60,25 +60,5 @@
   "test_status": "Recovered historical Test, previously exposed in the project; descriptive final scoring for this frozen run, not independent new-cohort evidence",
   "data_history": "Train/Validation and historical Test have prior project exposure; new implementation does not reset that history",
   "test_rows": 835,
-  "test_sha256": "b9884f6d3e1f79e3161fc94af1a08701abc61d48c27745a94ae14b61c28d8d41",
-  "verification": {
-    "status": "PASS",
-    "prediction_rows": 11138,
-    "split_checks": "Report IDs, declared incident groups and exact-copy narratives disjoint",
-    "metrics": "Recomputed all six method/split rows",
-    "serialization": "Both saved pipelines reproduce five stored training examples within 2e-5",
-    "notebook_code_cells": 13,
-    "notebook_errors": 0,
-    "execution": "Fresh IPython in-process namespace on CPU; interactive Kaggle GPU execution unavailable in this environment",
-    "gpu_training_default_epochs": 8,
-    "included_cpu_run_epochs": 4
-  },
-  "delivery_variant": "Compact: identical fitted artifacts and predictions; public base encoder weights download once at a pinned revision and SHA-256.",
-  "compact_verification": {
-    "status": "PASS",
-    "download_branch": "Mocked file transfer using exact pinned public bytes; checked first download, reuse and SHA-256",
-    "notebook": "13 code cells syntax-checked after setup update",
-    "predictions": "Both selected models reproduce stored full-package scores for two training samples within 2e-5",
-    "live_Kaggle_download": "Not executed here; official pinned file and SHA-256 verified"
-  }
+  "test_sha256": "b9884f6d3e1f79e3161fc94af1a08701abc61d48c27745a94ae14b61c28d8d41"
 }
