@@ -2,7 +2,7 @@
 
 **ARTI 404 – Natural Language Processing | Section A02 | Group 6**  
 Imam Abdulrahman Bin Faisal University · Academic Year 2026–2027  
-Instructor: Hayat Alfagham
+Instructor: Hayat Alfagham 
 
 ## Team Members
 
